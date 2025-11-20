@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flashes-container">
+          {% for category, message in messages %}
+            {% if category.startswith('home_') %}
+              {% set css_category = category.replace('home_', '') %}
+              <div class="alert alert-{{ css_category }}">{{ message }}</div>
+            {% endif %}
+          {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+<h2>Library</h2>
+
+<form method="GET" action="{{ url_for('home') }}" class="search-form">
+    <input type="text"
+           name="q"
+           placeholder="Search by title, author, or ISBN..."
+           value="{{ q if q else '' }}">
+    <button type="submit" class="action-btn">Search</button>
+    {% if q %}
+        <a href="{{ url_for('home', sort=current_sort) }}" class="clear-search-btn">Clear Search</a>
+    {% endif %}
+</form>
+<form method="GET" action="{{ url_for('home') }}" class="sort-form">
+    <label for="sort">Sort By:</label>
+    <select name="sort" id="sort" onchange="this.form.submit()">
+        <option value="title" {% if current_sort == 'title' %}selected{% endif %}>Title</option>
+        <option value="author" {% if current_sort == 'author' %}selected{% endif %}>Author Name
+        </option>
+    </select>
+
+    <input type="hidden" name="q" value="{{ q if q else '' }}">
+</form>
+
+<div class="top-actions">
+    <a href="{{ url_for('add_author') }}" class="action-btn">➕ Add Author</a>
+    <a href="{{ url_for('add_book') }}" class="action-btn">📚 Add Book</a>
+</div>
+
+{% if q and not books %}
+    <p class="warning-message">
+        🚫 No books found matching "{{ q }}".
+        <a href="{{ url_for('home') }}">View all books.</a>
+    </p>
+{% endif %}
+
+<div class="cards-row">
+  {% for book in books %}
+  <div class="card">
+    <div class="cover">
+      <img src="https://covers.openlibrary.org/b/isbn/{{ book.isbn }}-M.jpg"
+           alt="Cover for {{ book.title }}">
+    </div>
+
+    <div class="info">
+      <div class="title">{{ book.title }}</div>
+      <div class="meta"><strong>Author:</strong> {{ book.author.name }}
+          <form class="delete-author-form" method="POST"
+            action="{{ url_for('delete_author', author_id=book.author.id) }}">
+              <button type="submit"
+                      class="author-delete-btn"
+                      title="Delete Author and ALL their books"
+                      onclick="return confirm(
+                      'WARNING: This will delete the author AND all their books. Are you sure?');">
+                      ❌
+              </button>
+          </form>
+      </div>
+      <div class="meta"><strong>ISBN:</strong> {{ book.isbn }}</div>
+      <div class="meta"><strong>Year:</strong> {{ book.publication_year }}</div>
+
+      <div class="meta rating-container">
+          <strong>Rating:</strong>
+
+          <form action="{{ url_for('rate_book', book_id=book.id) }}"
+                method="POST"
+                class="rating-form">
+              <select name="rating" class="rating-select">
+                  <option value="" disabled {% if not book.rating %}selected{% endif %}>-</option>
+
+                  {% for i in range(1, 11) %}
+                      <option value="{{ i }}" {% if book.rating == i %}selected{% endif %}>{{ i }}
+                      </option>
+                  {% endfor %}
+              </select>
+
+              <button type="submit" class="save-btn" title="Save Rating">💾</button>
+          </form>
+      </div>
+    </div>
+
+    <form class="delete-form" method="POST" action="{{ url_for('delete_book', book_id=book.id) }}">
+      <button class="delete-btn">🗑️</button>
+    </form>
+  </div>
+  {% endfor %}
+</div>
+<script>
+        // Finds all flash messages and sets a timer to fade them out
+        document.querySelectorAll('.alert').forEach(alert => {
+            const VISIBLE_DURATION = 4000; // 4 seconds visible time
+            const FADE_DURATION = 500;    // 0.5 seconds fade time
+
+            setTimeout(() => {
+                alert.style.opacity = '0';
+
+                setTimeout(() => {
+                    alert.remove();
+                }, FADE_DURATION);
+
+            }, VISIBLE_DURATION);
+        });
+    </script>
+</body>
+</html>

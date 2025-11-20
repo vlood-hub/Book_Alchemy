@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+
+    <title>Add New Book</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flashes-container">
+        {% for category, message in messages %}
+          {% if category.startswith('book_') %}
+            {% set css_category = category.replace('book_', '') %}
+            <div class="alert alert-{{ css_category }}">{{ message }}</div>
+          {% endif %}
+        {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <h2>📚 Add a New Book</h2>
+
+    <form action="{{ url_for('add_book') }}" method="POST">
+
+        <label for="author_id">Author:</label>
+        <select name="author_id" id="author_id" required>
+            <option value="" disabled selected>--- Select Author ---</option>
+            {% for author in authors %}
+                <option value="{{ author.id }}">{{ author.name }}</option>
+            {% endfor %}
+        </select><br><br>
+
+        <label for="isbn">ISBN:</label>
+        <input type="text" name="isbn" id="isbn" required><br><br>
+        <label for="title">Title:</label>
+        <input type="text" name="title" id="title" required><br><br>
+        <label for="publication_year">Publication Year (YYYY):</label>
+        <input type="text"
+               name="publication_year"
+               id="publication_year"
+               placeholder="e.g., 2025"
+               maxlength="4"
+               pattern="[0-9]{4}"
+               title="Please enter a valid 4-digit year (e.g., 2025) or leave empty."
+               >
+        <br><br>
+
+        <input type="submit" value="Add Book" class="action-btn">
+    </form>
+
+    <div class="top-actions" style="margin-top: 20px;">
+        <a href="{{ url_for('home') }}" class="action-btn">🏠 Home</a>
+    </div>
+
+    <script>
+        // Finds all flash messages and sets a timer to fade them out
+        document.querySelectorAll('.alert').forEach(alert => {
+            const VISIBLE_DURATION = 4000; // 4 seconds visible time
+            const FADE_DURATION = 500;    // 0.5 seconds fade time
+
+            setTimeout(() => {
+                alert.style.opacity = '0';
+
+                setTimeout(() => {
+                    alert.remove();
+                }, FADE_DURATION);
+
+            }, VISIBLE_DURATION);
+        });
+    </script>
+  </body>
+</html>
