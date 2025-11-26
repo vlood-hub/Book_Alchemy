@@ -100,7 +100,11 @@
     </div>
 
     <form class="delete-form" method="POST" action="{{ url_for('delete_book', book_id=book.id) }}">
-      <button class="delete-btn">🗑️</button>
+      <button class="delete-btn"
+              onclick="return confirm(
+                      'WARNING: This will delete the book. Are you sure?');">
+                      🗑️
+      </button>
     </form>
   </div>
   {% endfor %}

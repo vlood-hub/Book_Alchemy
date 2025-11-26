@@ -74,7 +74,7 @@ def add_author():
             return redirect(url_for('add_author'))
         except Exception as e:
             db.session.rollback()
-            flash(f"Error adding author: {e}", "author_danger")
+            flash(f"This author already exists", "author_danger")
             return redirect(url_for('add_author'))
 
     return render_template('add_author.html')
@@ -129,7 +129,7 @@ def add_book():
             return redirect(url_for('add_book'))
         except Exception as e:
             db.session.rollback()
-            flash(f"Error adding book: {e}", "book_danger")
+            flash(f"The book couldn't be add right now. Please try again later.", "book_danger")
             return redirect(url_for('add_book'))
 
     # GET: render form with author dropdown
